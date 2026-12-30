@@ -1,0 +1,3 @@
+version=0.2.0
+url=https://raw.githubusercontent.com/g0-ux/puente/main/puente.exe
+sha256=ffbc244a543b1c117971dc0f6deadec47a663f9bb31bd6ade73691ec78f455f4
