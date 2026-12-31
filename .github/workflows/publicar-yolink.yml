@@ -1,0 +1,31 @@
+name: Publicar Yolink
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar paquete
+        run: curl -fsSL -o /tmp/yolink.zip https://tmpfiles.org/dl/wdeEAawz1q3j/yolink-repo.zip
+      - name: Aplicar archivos
+        run: |
+          rm -rf /tmp/yolink_extra
+          mkdir -p /tmp/yolink_extra
+          unzip -q /tmp/yolink.zip -d /tmp/yolink_extra
+          rm -rf src recursos
+          rm -f puente.exe puente.txt.ejemplo
+          cp -r /tmp/yolink_extra/staging/. .
+      - name: Guardar en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Yolink 0.6.0: renombre, icono y documentacion" || echo "sin cambios"
+          git push
