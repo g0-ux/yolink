@@ -1,3 +1,5 @@
+[Espanol](README.md) | [English](README.en.md)
+
 # puente
 
 Usar el mouse y el teclado de dos compus como si fueran una sola, por la red local. Sin compartir pantalla ni instalar nada mas. Hecho en Rust para Windows 10 y 11.
