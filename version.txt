@@ -1,3 +1,3 @@
-version=0.5.0
-url=https://raw.githubusercontent.com/g0-ux/puente/main/puente.exe
-sha256=725489b078135dc26693c552cc7c2455897f3915a2be4e2e2c98cddedf6ac9cd
+version=0.6.0
+url=https://raw.githubusercontent.com/g0-ux/yolink/main/yolink.exe
+sha256=3c1011cbd7cfb896a89546c3bfa9293232c2f8208df8255c9ebdb71a5fcfefcf
