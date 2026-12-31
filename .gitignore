@@ -1,0 +1,17 @@
+# Compilacion
+/target/
+*.pdb
+
+# Archivos que se generan al correr puente
+puente.log
+puente.new.exe
+puente.new.exe.tmp
+puente.viejo.exe
+puente.actualizar.bat
+puente.reiniciar.bat
+Puente/
+Descargas/Puente/
+
+# Sistema
+.DS_Store
+Thumbs.db

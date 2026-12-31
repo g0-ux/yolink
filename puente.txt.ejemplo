@@ -1,0 +1,18 @@
+# puente: ajustes
+# modo = anfitrion o cliente: lo que hace este .exe si lo abris con doble clic
+# segundo_plano = si: corre sin ventana, con un icono al lado del reloj. no: ventana normal
+# logs = si: guarda los mensajes en puente.log (no: no guarda nada)
+# portapapeles = si: lo que copias en una compu aparece en la otra (no: no comparte)
+# actualizar = si: al arrancar busca una version nueva y la instala sola
+# borde = por donde sale el puntero: izquierda, derecha, arriba o abajo
+# ip = IP del anfitrion (vacio o auto = la busca solo en la red)
+modo = anfitrion
+segundo_plano = si
+logs = no
+portapapeles = si
+actualizar = si
+puerto = 47800
+puerto_descubrimiento = 47801
+borde = derecha
+ip =
+ping_por_segundo = 500
