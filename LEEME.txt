@@ -1,5 +1,5 @@
-puente 0.5.0
-Usar el mouse y el teclado de dos compus como si fueran una sola.
+Yolink 0.6.0
+Tu mouse y tu teclado, en dos compus.
 
 QUE HACE
 - El puntero sale por el borde que elijas y aparece en la otra compu.
@@ -10,55 +10,58 @@ QUE HACE
 - No comparte imagen: solo mouse, teclado y portapapeles, por eso es liviano.
 - Portapapeles compartido: copias texto, imagenes, archivos o carpetas (Ctrl+C) y
   aparece en la otra compu. Las imagenes se pegan con Ctrl+V; los archivos y
-  carpetas se guardan en Descargas\Puente y quedan listos para pegar.
-- Si lo que copias pesa 500 MB o mas, pregunta antes de mandarlo (Sí/No).
+  carpetas se guardan en Descargas\Yolink y quedan listos para pegar.
+- Si lo que copias pesa 500 MB o mas, pregunta antes de mandarlo (Si/No).
 - Actualizacion automatica: al abrir (o con "Buscar actualizacion" en la
   bandeja) busca una version nueva en GitHub; si hay, la baja, la verifica y
-  puente se reinicia solo con la nueva. En el cambio se borra el exe viejo y
-  puente.log; puente.txt no se toca, tus ajustes quedan igual.
+  Yolink se reinicia solo con la nueva. En el cambio se borra el exe viejo y
+  yolink.log; yolink.txt no se toca, tus ajustes quedan igual.
 
 VENTANA
 - Clic izquierdo en el icono de la bandeja (o clic derecho > Abrir) abre la
-  ventana oscura de puente.
+  ventana oscura de Yolink.
 - Muestra el estado: "Conectado con <IP>" en verde con el ping, o "Buscando
   otra computadora..." en amarillo si todavia no hay conexion.
 - Interruptores: Portapapeles, Segundo plano, Actualizacion automatica y Logs.
 - Boton "Buscar actualizacion".
 - Ajustes: modo (Anfitrion/Cliente), borde, IP, y en "Avanzado" los puertos,
-  el ping por segundo y la URL de actualizacion. Se guardan en puente.txt.
+  el ping por segundo y la URL de actualizacion. Se guardan en yolink.txt.
 - "Guardar y reiniciar" aparece cuando cambias algo que necesita reiniciar
   (modo, segundo plano, actualizar, borde, puertos, IP o ping). El resto se
   guarda con "Guardar cambios".
-- Cerrar la ventana la esconde: puente sigue en la bandeja. Para salir de
+- Cerrar la ventana la esconde: Yolink sigue en la bandeja. Para salir de
   verdad usa el boton "Salir" o clic derecho en el icono > Salir.
 
 COMO SE USA (con doble clic, sin ventana negra)
 1. Las dos compus en la misma red (mismo wifi/router).
-2. En la compu con el teclado y el mouse (anfitrion): en puente.txt dejala con
+2. En la compu con el teclado y el mouse (anfitrion): en yolink.txt dejala con
      modo = anfitrion
-3. En la otra compu (cliente): en su puente.txt poné
+3. En la otra compu (cliente): en su yolink.txt poné
      modo = cliente
-4. Doble clic en puente.exe en las dos. No aparece ninguna ventana: puente queda
+4. Doble clic en yolink.exe en las dos. No aparece ninguna ventana: Yolink queda
    en segundo plano con un icono en la bandeja (al lado del reloj).
 5. La primera vez Windows pregunta por el firewall: permitir en redes privadas.
 
 Para cerrarlo: clic derecho en el icono de la bandeja > Salir.
 Las dos compus muestran su IP local solas: en el icono de la bandeja y con
 clic derecho > Copiar IP.
-(tambien corre desde cmd:  puente.exe anfitrion  /  puente.exe cliente)
+(tambien corre desde cmd:  yolink.exe anfitrion  /  yolink.exe cliente)
+
+Si venis de la version 0.5.0 (puente): al actualizar, el exe se renombra solo a
+yolink.exe y tus ajustes pasan de puente.txt a yolink.txt sin perder nada.
 
 Si queres ver la ventana normal (sin bandeja): poné  segundo_plano = no  en
-puente.txt (o desactivalo en la ventana) y al volver a abrir aparece directo.
-Para guardar lo que pasa en puente.log activa Logs en la ventana o poné
+yolink.txt (o desactivalo en la ventana) y al volver a abrir aparece directo.
+Para guardar lo que pasa en yolink.log activa Logs en la ventana o poné
 logs = si (por defecto no guarda log).
 
-Si la compu que tiene el teclado esta a la IZQUIERDA de la otra, abri puente.txt
+Si la compu que tiene el teclado esta a la IZQUIERDA de la otra, abri yolink.txt
 en las dos y cambia borde = derecha por borde = izquierda.
 
-AJUSTES (puente.txt, se crea solo al abrir por primera vez)
+AJUSTES (yolink.txt, se crea solo al abrir por primera vez)
   modo = anfitrion              anfitrion o cliente (para abrir el .exe sin argumentos)
   segundo_plano = si            si: sin ventana y con icono en la bandeja; no: ventana normal
-  logs = no                     si: guarda los mensajes en puente.log
+  logs = no                     si: guarda los mensajes en yolink.log
   portapapeles = si             si: pasan texto, imagenes, archivos y carpetas
   actualizar = si               si: al arrancar busca e instala version nueva sola
   puerto = 47800                puerto TCP por donde viaja el mouse
@@ -70,12 +73,12 @@ AJUSTES (puente.txt, se crea solo al abrir por primera vez)
   actualizar_url = ...          direccion del version.txt (normalmente no se toca)
 
 SI ALGO NO ANDA
-- Corre  puente.exe diagnostico  en cada compu: prueba si puede mover el cursor
+- Corre  yolink.exe diagnostico  en cada compu: prueba si puede mover el cursor
   y si puede escuchar el mouse. Tarda 6 segundos.
 
 AVISO DE WINDOWS (SmartScreen)
 - Windows puede mostrar un cartel azul o rojo de "Windows protegio tu PC" porque
-  puente.exe no esta firmado con un certificado de pago. No es un virus.
+  yolink.exe no esta firmado con un certificado de pago. No es un virus.
 - Para abrirlo: Mas informacion > Ejecutar de todas formas.
 - Para que no vuelva a preguntar en esa compu: clic derecho en el .zip antes de
   descomprimirlo > Propiedades > tildar "Desbloquear" > Aceptar.

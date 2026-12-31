@@ -1,5 +1,5 @@
-// Icono de puente en la bandeja (al lado del reloj), para cerrarlo sin cmd.
-// Clic derecho: "Abrir puente.log" y "Salir".
+// Icono de Yolink en la bandeja (al lado del reloj), para cerrarlo sin cmd.
+// Clic derecho: "Abrir yolink.log" y "Salir".
 // Corre en su propio hilo con su ventana oculta: el hilo principal queda libre
 // para el gancho del teclado y el mouse (que bloquea en el anfitrion).
 
@@ -190,6 +190,17 @@ mod win {
         texto.encode_utf16().chain(std::iter::once(0)).collect()
     }
 
+    // Icono propio, metido en el .exe como recurso 1; si por algun motivo no
+    // esta, usa el generico de Windows para no quedar sin icono.
+    fn icono(instancia: isize) -> isize {
+        let h = unsafe { LoadIconW(instancia, 1 as *const u16) };
+        if h != 0 {
+            h
+        } else {
+            unsafe { LoadIconW(0, IDI_APPLICATION as *const u16) }
+        }
+    }
+
     fn datos_icono(hwnd: Hwnd) -> NotifyIconDataW {
         let mut d: NotifyIconDataW = unsafe { std::mem::zeroed() };
         d.size = std::mem::size_of::<NotifyIconDataW>() as u32;
@@ -197,7 +208,7 @@ mod win {
         d.id = 1;
         d.flags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         d.callback = WM_TRAY;
-        d.icon = unsafe { LoadIconW(0, IDI_APPLICATION as *const u16) };
+        d.icon = icono(unsafe { GetModuleHandleW(ptr::null()) });
         if let Some(tip) = TIP.get() {
             let n = tip.len().min(d.tip.len());
             d.tip[..n].copy_from_slice(&tip[..n]);
@@ -263,7 +274,7 @@ mod win {
             let abrir_ventana = ancho("Abrir");
             AppendMenuW(menu, MF_STRING, 5, abrir_ventana.as_ptr());
             if crate::registro::habilitado() {
-                let abrir = ancho("Abrir puente.log");
+                let abrir = ancho("Abrir yolink.log");
                 AppendMenuW(menu, MF_STRING, 1, abrir.as_ptr());
             }
             if IP.get().is_some() {
@@ -341,8 +352,8 @@ mod win {
         crate::estado::marcar_tray(true);
         let modo = modo.to_string();
         let texto = match ip {
-            Some(ip) => format!("puente: {}  IP {}", modo, ip),
-            None => format!("puente: {}", modo),
+            Some(ip) => format!("Yolink: {}  IP {}", modo, ip),
+            None => format!("Yolink: {}", modo),
         };
         let _ = TIP.get_or_init(|| ancho(&texto));
         if let Some(ip) = ip {
@@ -350,21 +361,21 @@ mod win {
         }
         std::thread::spawn(move || unsafe {
             let hinst = GetModuleHandleW(ptr::null());
-            let clase = ancho("PuenteBandeja");
+            let clase = ancho("YolinkBandeja");
             let wc = WndClassW {
                 style: 0,
                 wndproc: ventana as *const () as isize,
                 class_extra: 0,
                 window_extra: 0,
                 instance: hinst,
-                icon: LoadIconW(0, IDI_APPLICATION as *const u16),
+                icon: icono(hinst),
                 cursor: 0,
                 background: 0,
                 menu_name: ptr::null(),
                 class_name: clase.as_ptr(),
             };
             RegisterClassW(&wc);
-            let nombre = ancho(&format!("puente ({})", modo));
+            let nombre = ancho(&format!("Yolink ({})", modo));
             let hwnd = CreateWindowExW(
                 0,
                 clase.as_ptr(),

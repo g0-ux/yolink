@@ -222,7 +222,7 @@ fn config_aguanta_bom_y_comentarios_en_la_linea() {
 
 #[test]
 fn config_lee_archivo_ansi() {
-    // Un puente.txt guardado como ANSI (Windows-1252) con una tilde en un comentario.
+    // Un yolink.txt guardado como ANSI (Windows-1252) con una tilde en un comentario.
     let mut bytes = Vec::new();
     bytes.extend_from_slice(b"# configuraci\xF3n\r\npuerto = 52000\r\nborde = abajo\r\n");
     let mut c = base();
@@ -300,7 +300,7 @@ fn sha256_conocido() {
 fn config_actualizar() {
     let mut c = base();
     assert!(c.actualizar);
-    assert!(c.actualizar_url.contains("g0-ux/puente"));
+    assert!(c.actualizar_url.contains("g0-ux/yolink"));
     config::aplicar(&mut c, "actualizar = no\nactualizar_url = https://ejemplo.com/v.txt\n");
     assert!(!c.actualizar);
     assert_eq!(c.actualizar_url, "https://ejemplo.com/v.txt");
@@ -310,7 +310,7 @@ fn config_actualizar() {
 fn archivos_y_carpetas_ida_y_vuelta() {
     use std::fs;
     // Origen con una carpeta, subcarpeta y dos archivos.
-    let raiz = std::env::temp_dir().join(format!("puente_prueba_origen_{}", std::process::id()));
+    let raiz = std::env::temp_dir().join(format!("yolink_prueba_origen_{}", std::process::id()));
     let _ = fs::remove_dir_all(&raiz);
     fs::create_dir_all(raiz.join("fotos").join("sub")).unwrap();
     fs::create_dir_all(raiz.join("vacia")).unwrap();
@@ -329,11 +329,11 @@ fn archivos_y_carpetas_ida_y_vuelta() {
     assert!(pedazos >= 3, "tenia que mandar varios pedazos, mando {}", pedazos);
     recepcion.terminar();
 
-    // Buscar la carpeta destino que se creo (Descargas\Puente o Puente).
+    // Buscar la carpeta destino que se creo (Descargas\Yolink o Yolink).
     let base = if let Ok(p) = std::env::var("USERPROFILE") {
-        std::path::PathBuf::from(p).join("Downloads").join("Puente")
+        std::path::PathBuf::from(p).join("Downloads").join("Yolink")
     } else {
-        std::path::PathBuf::from("Puente")
+        std::path::PathBuf::from("Yolink")
     };
     let fotos = base.join("fotos");
     assert_eq!(fs::read(fotos.join("a.txt")).unwrap(), b"hola mundo");
@@ -390,7 +390,7 @@ fn config_no_corta_url_con_en_almedio() {
 #[test]
 fn archivo_que_desaparece_no_corre_al_siguiente() {
     use std::fs;
-    let raiz = std::env::temp_dir().join(format!("puente_prueba_falta_{}", std::process::id()));
+    let raiz = std::env::temp_dir().join(format!("yolink_prueba_falta_{}", std::process::id()));
     let _ = fs::remove_dir_all(&raiz);
     fs::create_dir_all(&raiz).unwrap();
     let a = raiz.join("a_borrar.txt");
@@ -405,9 +405,9 @@ fn archivo_que_desaparece_no_corre_al_siguiente() {
     }
     r.terminar();
     let base = if let Ok(p) = std::env::var("USERPROFILE") {
-        std::path::PathBuf::from(p).join("Downloads").join("Puente")
+        std::path::PathBuf::from(p).join("Downloads").join("Yolink")
     } else {
-        std::path::PathBuf::from("Puente")
+        std::path::PathBuf::from("Yolink")
     };
     // El que desaparecio queda con ceros de su tamano y el siguiente queda bien.
     assert_eq!(fs::read(base.join("b_quedar.txt")).unwrap(), b"contenido bueno");
@@ -422,7 +422,7 @@ fn archivo_que_desaparece_no_corre_al_siguiente() {
 #[test]
 fn recepcion_ignora_datos_de_otra_transferencia() {
     use std::fs;
-    let raiz = std::env::temp_dir().join(format!("puente_prueba_id_{}", std::process::id()));
+    let raiz = std::env::temp_dir().join(format!("yolink_prueba_id_{}", std::process::id()));
     let _ = fs::remove_dir_all(&raiz);
     fs::create_dir_all(&raiz).unwrap();
     let f = raiz.join("ident.txt");
@@ -435,9 +435,9 @@ fn recepcion_ignora_datos_de_otra_transferencia() {
     malo.extend_from_slice(b"basura");
     r.datos(&malo);
     let base = if let Ok(p) = std::env::var("USERPROFILE") {
-        std::path::PathBuf::from(p).join("Downloads").join("Puente")
+        std::path::PathBuf::from(p).join("Downloads").join("Yolink")
     } else {
-        std::path::PathBuf::from("Puente")
+        std::path::PathBuf::from("Yolink")
     };
     assert!(!base.join("ident.txt").exists());
     drop(r);
@@ -471,9 +471,9 @@ fn recepcion_rechaza_rutas_que_se_escapan() {
 fn recepcion_cortada_no_deja_archivos_a_medias() {
     use std::fs;
     let base = if let Ok(p) = std::env::var("USERPROFILE") {
-        std::path::PathBuf::from(p).join("Downloads").join("Puente")
+        std::path::PathBuf::from(p).join("Downloads").join("Yolink")
     } else {
-        std::path::PathBuf::from("Puente")
+        std::path::PathBuf::from("Yolink")
     };
     let nombre = format!("cortada_{}.bin", std::process::id());
     let datos = inicio_manual(5, &[(&nombre, false, 100)]);
@@ -506,8 +506,20 @@ fn protocolo_valida_tamano_boton_y_tecla() {
 }
 
 #[test]
+fn config_migra_url_vieja_y_respeta_la_propia() {
+    let viejo = config::texto_migrado(
+        "modo = cliente\nactualizar_url = https://raw.githubusercontent.com/g0-ux/puente/main/version.txt\n",
+    );
+    assert!(viejo.contains("modo = cliente"));
+    assert!(viejo.contains("g0-ux/yolink/main/version.txt"));
+    assert!(!viejo.contains("g0-ux/puente"));
+    let propio = "actualizar_url = https://mi-servidor.example/version.txt\n";
+    assert_eq!(config::texto_migrado(propio), propio);
+}
+
+#[test]
 fn config_valida_url_e_ip() {
-    assert!(config::url_segura("https://raw.githubusercontent.com/g0-ux/puente/main/version.txt"));
+    assert!(config::url_segura("https://raw.githubusercontent.com/g0-ux/yolink/main/version.txt"));
     assert!(config::url_segura("http://192.168.1.10/version.txt"));
     assert!(!config::url_segura("file:///C:/version.txt"));
     assert!(!config::url_segura("ftp://x/version.txt"));
@@ -540,9 +552,9 @@ fn config_guardar_no_rompe_lineas() {
 fn recepcion_rechaza_nombres_y_duplicados() {
     use std::fs;
     let base = if let Ok(p) = std::env::var("USERPROFILE") {
-        std::path::PathBuf::from(p).join("Downloads").join("Puente")
+        std::path::PathBuf::from(p).join("Downloads").join("Yolink")
     } else {
-        std::path::PathBuf::from("Puente")
+        std::path::PathBuf::from("Yolink")
     };
     let raiz = format!("reserv_{}", std::process::id());
     for mala in [

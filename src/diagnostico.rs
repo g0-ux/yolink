@@ -1,14 +1,14 @@
-// Modo diagnostico: prueba en esta compu las dos cosas que necesita puente.
+// Modo diagnostico: prueba en esta compu las dos cosas que necesita Yolink.
 // 1. Si puede mover el cursor (inyeccion).
 // 2. Si puede escuchar el mouse y el teclado (captura).
-// Uso: puente diagnostico
+// Uso: yolink diagnostico
 
 use std::time::{Duration, Instant};
 
 use enigo::{Coordinate, Enigo, Mouse, Settings};
 
 pub fn correr() {
-    crate::decir!("== diagnostico de puente ==");
+    crate::decir!("== diagnostico de Yolink ==");
     match Enigo::new(&Settings::default()) {
         Ok(mut enigo) => {
             let pantalla = enigo.main_display();

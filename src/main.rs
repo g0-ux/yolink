@@ -1,8 +1,8 @@
-// puente: usar el mouse y el teclado de dos compus como si fueran una sola.
+// Yolink: usar el mouse y el teclado de dos compus como si fueran una sola.
 // Uso:
-//   puente anfitrion   (la compu que tiene el puntero y el teclado)
-//   puente cliente     (la otra compu, la que recibe el puntero)
-// Sin argumentos usa el "modo" de puente.txt: asi se abre con doble clic,
+//   yolink anfitrion   (la compu que tiene el puntero y el teclado)
+//   yolink cliente     (la otra compu, la que recibe el puntero)
+// Sin argumentos usa el "modo" de yolink.txt: asi se abre con doble clic,
 // sin ventana negra, con un icono en la bandeja para cerrarlo.
 
 mod actualizar;
@@ -85,13 +85,13 @@ fn sacar_consola() {
 fn sacar_consola() {}
 
 fn ayuda() {
-    crate::decir!("puente: usar el mouse y el teclado de dos compus como si fueran una sola.");
+    crate::decir!("Yolink: usar el mouse y el teclado de dos compus como si fueran una sola.");
     crate::decir!("");
-    crate::decir!("  puente anfitrion   en la compu que tiene el teclado y el puntero");
-    crate::decir!("  puente cliente     en la otra compu");
-    crate::decir!("  puente diagnostico prueba el mouse en esta compu (para ver si algo falla)");
+    crate::decir!("  yolink anfitrion   en la compu que tiene el teclado y el puntero");
+    crate::decir!("  yolink cliente     en la otra compu");
+    crate::decir!("  yolink diagnostico prueba el mouse en esta compu (para ver si algo falla)");
     crate::decir!("");
-    crate::decir!("sin argumentos usa el modo de puente.txt (anfitrion o cliente).");
+    crate::decir!("sin argumentos usa el modo de yolink.txt (anfitrion o cliente).");
     crate::decir!("Ctrl+Alt+P suelta el puntero y lo trae de vuelta.");
     crate::decir!("para cerrarlo: clic derecho en el icono de la bandeja > Salir.");
     crate::decir!("version {}", actualizar::version_actual());
@@ -106,7 +106,7 @@ fn mostrar_error(texto: &str) {
         fn MessageBoxW(hwnd: isize, texto: *const u16, titulo: *const u16, tipo: u32) -> i32;
     }
     let t: Vec<u16> = texto.encode_utf16().chain(std::iter::once(0)).collect();
-    let titulo: Vec<u16> = "puente".encode_utf16().chain(std::iter::once(0)).collect();
+    let titulo: Vec<u16> = "Yolink".encode_utf16().chain(std::iter::once(0)).collect();
     unsafe {
         let _ = MessageBoxW(0, t.as_ptr(), titulo.as_ptr(), 0x10 | 0x40000);
     }
@@ -150,8 +150,62 @@ fn correr_modo(modo: &str, cfg: config::Config) -> Result<(), String> {
     resultado
 }
 
+// Si esta copia todavia se llama puente.exe (viene de la 0.5.0), se renombra
+// sola a yolink.exe y vuelve a arrancar ya con el nombre nuevo. Si no se puede,
+// arranca igual como puente.exe con --sin-renombre para no quedar en un ciclo.
+#[cfg(windows)]
+fn migrar_nombre_exe() -> bool {
+    let Ok(exe) = std::env::current_exe() else {
+        return false;
+    };
+    let nombre = exe
+        .file_name()
+        .map(|n| n.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    if nombre != "puente.exe" {
+        return false;
+    }
+    let Some(dir) = exe.parent() else {
+        return false;
+    };
+    let nuevo = dir.join("yolink.exe");
+    if nuevo.exists() {
+        return false;
+    }
+    let bat = dir.join("yolink.renombrar.bat");
+    let guion = "@echo off\r\ncd /d \"%~dp0\"\r\nset n=0\r\n:esperar\r\nmove /y \"puente.exe\" \"yolink.exe\" >nul 2>nul\r\nif not exist \"puente.exe\" goto abrir\r\nset /a n+=1\r\nif %n% geq 60 goto abrir\r\nping -n 2 127.0.0.1 >nul\r\ngoto esperar\r\n:abrir\r\nif exist \"yolink.exe\" (start \"\" \"yolink.exe\") else (start \"\" \"puente.exe\" --sin-renombre)\r\n(goto) 2>nul & del \"%~f0\"\r\n";
+    if std::fs::write(&bat, guion).is_err() {
+        return false;
+    }
+    use std::os::windows::process::CommandExt;
+    let mut cmd = std::process::Command::new("cmd.exe");
+    cmd.arg("/C").arg(&bat);
+    cmd.current_dir(dir);
+    cmd.creation_flags(0x08000000);
+    if cmd.spawn().is_ok() {
+        return true;
+    }
+    let _ = std::fs::remove_file(&bat);
+    false
+}
+
+#[cfg(not(windows))]
+fn migrar_nombre_exe() -> bool {
+    false
+}
+
 fn main() -> ExitCode {
-    let arg = env::args().nth(1).unwrap_or_default().to_lowercase();
+    let argumentos: Vec<String> = env::args().skip(1).collect();
+    let sin_renombre = argumentos.iter().any(|a| a == "--sin-renombre");
+    let arg = argumentos
+        .iter()
+        .find(|a| !a.starts_with("--"))
+        .cloned()
+        .unwrap_or_default()
+        .to_lowercase();
+    if !sin_renombre && arg.is_empty() && migrar_nombre_exe() {
+        return ExitCode::SUCCESS;
+    }
     usar_pixeles_reales();
     reloj_fino();
     actualizar::aplicar_pendiente();
@@ -166,7 +220,7 @@ fn main() -> ExitCode {
         }
         "cliente" | "client" => correr_modo("cliente", config::Config::cargar()),
         "" => {
-            // Doble clic: el modo sale de puente.txt.
+            // Doble clic: el modo sale de yolink.txt.
             let cfg = config::Config::cargar();
             match cfg.modo.as_str() {
                 "anfitrion" | "anfitrión" | "host" => correr_modo("anfitrion", cfg),

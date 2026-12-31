@@ -1,4 +1,4 @@
-// Estado compartido entre el motor de puente y la ventana.
+// Estado compartido entre el motor de Yolink y la ventana.
 // La ventana solo lee de aca; el motor (anfitrion o cliente) lo va actualizando.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};

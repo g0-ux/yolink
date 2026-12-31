@@ -1,11 +1,13 @@
-// Ajustes de puente. Se leen de puente.txt, en la misma carpeta que el exe.
+// Ajustes de Yolink. Se leen de yolink.txt, en la misma carpeta que el exe.
 // Si el archivo no existe, se crea con los valores de la tabla.
 
 use std::fs;
 use std::path::PathBuf;
 use std::time::Duration;
 
-pub const ARCHIVO: &str = "puente.txt";
+pub const ARCHIVO: &str = "yolink.txt";
+pub const ARCHIVO_VIEJO: &str = "puente.txt";
+const URL_VIEJA: &str = "https://raw.githubusercontent.com/g0-ux/puente/main/version.txt";
 
 // Tabla de ajustes por defecto.
 pub const AJUSTES: Tabla = Tabla {
@@ -14,7 +16,7 @@ pub const AJUSTES: Tabla = Tabla {
     logs: false,
     portapapeles: true,
     actualizar: true,
-    actualizar_url: "https://raw.githubusercontent.com/g0-ux/puente/main/version.txt",
+    actualizar_url: "https://raw.githubusercontent.com/g0-ux/yolink/main/version.txt",
     puerto: 47800,
     puerto_descubrimiento: 47801,
     borde: Borde::Derecha,
@@ -25,7 +27,7 @@ pub const AJUSTES: Tabla = Tabla {
 pub struct Tabla {
     pub modo: &'static str,        // anfitrion o cliente (para abrir el .exe sin argumentos)
     pub segundo_plano: bool,       // correr oculto con icono en la bandeja (si no, ventana normal)
-    pub logs: bool,                // guardar los mensajes en puente.log
+    pub logs: bool,                // guardar los mensajes en yolink.log
     pub portapapeles: bool,        // compartir el portapapeles entre las dos compus
     pub actualizar: bool,          // buscar version nueva al arrancar
     pub actualizar_url: &'static str, // direccion fija del version.txt
@@ -79,6 +81,7 @@ impl Config {
     }
 
     pub fn cargar() -> Config {
+        migrar_archivo_viejo();
         let mut cfg = Config {
             modo: AJUSTES.modo.to_string(),
             segundo_plano: AJUSTES.segundo_plano,
@@ -113,13 +116,13 @@ impl Config {
 }
 
 // Aplica el contenido tal cual salga del archivo, aunque no sea UTF-8 valido
-// (por ejemplo un puente.txt guardado como ANSI en Windows).
+// (por ejemplo un yolink.txt guardado como ANSI en Windows).
 pub fn aplicar_bytes(cfg: &mut Config, bytes: &[u8]) {
     let texto = String::from_utf8_lossy(bytes);
     aplicar(cfg, &texto);
 }
 
-// Lee un si/no de puente.txt. Acepta si, si, true, 1, on / no, false, 0, off.
+// Lee un si/no de yolink.txt. Acepta si, si, true, 1, on / no, false, 0, off.
 fn si_o_no(valor: &str) -> Option<bool> {
     match valor.to_lowercase().as_str() {
         "si" | "sí" | "s" | "true" | "1" | "on" | "yes" => Some(true),
@@ -142,7 +145,7 @@ fn sin_comentario(valor: &str) -> &str {
     valor[..corte].trim()
 }
 
-// Aplica el texto de puente.txt sobre la configuracion. Los valores invalidos
+// Aplica el texto de yolink.txt sobre la configuracion. Los valores invalidos
 // se ignoran y queda el valor por defecto.
 pub fn aplicar(cfg: &mut Config, contenido: &str) {
         // Si el archivo se guardo con BOM (algunos editores lo ponen), sacarlo.
@@ -258,9 +261,47 @@ pub fn ip_valida(valor: &str) -> bool {
     v.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == ':' || c == '_') && !v.starts_with('-')
 }
 
-// Quita saltos de linea y espacios raros para que un valor no rompa puente.txt.
+// Quita saltos de linea y espacios raros para que un valor no rompa yolink.txt.
 fn una_linea(valor: &str) -> String {
     valor.chars().filter(|c| !c.is_control()).collect::<String>().trim().to_string()
+}
+
+// Carpeta del .exe; si no se puede, la carpeta actual.
+fn carpeta_base() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            return dir.to_path_buf();
+        }
+    }
+    PathBuf::from(".")
+}
+
+// La URL vieja del repo se actualiza sola; una URL puesta a mano se respeta.
+pub fn texto_migrado(texto: &str) -> String {
+    if texto.contains(URL_VIEJA) && !texto.contains(AJUSTES.actualizar_url) {
+        texto.replace(URL_VIEJA, AJUSTES.actualizar_url)
+    } else {
+        texto.to_string()
+    }
+}
+
+// Si viene de una version vieja (puente.txt) y todavia no hay yolink.txt, pasa
+// los ajustes al archivo nuevo sin perder nada.
+pub fn migrar_archivo_viejo() {
+    let dir = carpeta_base();
+    let nuevo = dir.join(ARCHIVO);
+    let viejo = dir.join(ARCHIVO_VIEJO);
+    if nuevo.exists() || !viejo.exists() {
+        return;
+    }
+    let Ok(bytes) = fs::read(&viejo) else {
+        return;
+    };
+    let texto = String::from_utf8_lossy(&bytes).to_string();
+    let actualizado = texto_migrado(&texto);
+    if fs::write(&nuevo, actualizado).is_ok() {
+        let _ = fs::remove_file(&viejo);
+    }
 }
 
 // El txt se busca junto al exe; si no esta, en la carpeta actual.
@@ -287,7 +328,7 @@ fn si_no(v: bool) -> &'static str {
 
 fn texto_por_defecto() -> String {
     format!(
-        "# puente: ajustes\n# modo = anfitrion o cliente: lo que hace este .exe si lo abris con doble clic\n# segundo_plano = si: corre sin ventana, con un icono al lado del reloj. no: ventana normal\n# logs = si: guarda los mensajes en puente.log (no: no guarda nada)\n# portapapeles = si: lo que copias en una compu aparece en la otra (no: no comparte)\n# actualizar = si: al arrancar busca una version nueva y la instala sola\n# borde = por donde sale el puntero: izquierda, derecha, arriba o abajo\n# ip = IP del anfitrion (vacio = se busca solo en la red)\nmodo = {}\nsegundo_plano = {}\nlogs = {}\nportapapeles = {}\nactualizar = {}\npuerto = {}\npuerto_descubrimiento = {}\nborde = {}\nip =\nping_por_segundo = {}\nactualizar_url = {}\n",
+        "# Yolink: ajustes\n# modo = anfitrion o cliente: lo que hace este .exe si lo abris con doble clic\n# segundo_plano = si: corre sin ventana, con un icono al lado del reloj. no: ventana normal\n# logs = si: guarda los mensajes en yolink.log (no: no guarda nada)\n# portapapeles = si: lo que copias en una compu aparece en la otra (no: no comparte)\n# actualizar = si: al arrancar busca una version nueva y la instala sola\n# borde = por donde sale el puntero: izquierda, derecha, arriba o abajo\n# ip = IP del anfitrion (vacio = se busca solo en la red)\nmodo = {}\nsegundo_plano = {}\nlogs = {}\nportapapeles = {}\nactualizar = {}\npuerto = {}\npuerto_descubrimiento = {}\nborde = {}\nip =\nping_por_segundo = {}\nactualizar_url = {}\n",
         AJUSTES.modo,
         si_no(AJUSTES.segundo_plano),
         si_no(AJUSTES.logs),
@@ -301,9 +342,10 @@ fn texto_por_defecto() -> String {
     )
 }
 
-// Arma el texto final de puente.txt sin perder los comentarios ni las lineas
+// Arma el texto final de yolink.txt sin perder los comentarios ni las lineas
 // que no conocemos. Actualiza las claves que ya estan y agrega las que faltan.
 pub fn guardar(cfg: &Config) -> Result<(), String> {
+    migrar_archivo_viejo();
     let ruta = ruta_archivo();
     let existente = fs::read(&ruta)
         .map(|b| String::from_utf8_lossy(&b).to_string())

@@ -4,7 +4,7 @@
 // anota como ultimo para no reenviarlo y que no rebote en circulos.
 //
 // Los archivos y carpetas viajan por pedazos (TRANSFER_INICIO / DATOS / FIN)
-// y se recrean tal cual en Descargas\Puente de la otra compu.
+// y se recrean tal cual en Descargas\Yolink de la otra compu.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -110,7 +110,7 @@ pub fn confirmar_grande(total: u64, cantidad: usize) -> bool {
         format!("{} MB", total / (1024 * 1024))
     };
     let texto = format!(
-        "puente: vas a mandar {} ({} archivos/carpetas) a la otra compu.\n\n¿Mandarlos?",
+        "Yolink: vas a mandar {} ({} archivos/carpetas) a la otra compu.\n\n¿Mandarlos?",
         peso, cantidad
     );
     imp::preguntar(&texto)
@@ -757,22 +757,22 @@ fn carpeta_destino() -> PathBuf {
             let texto = String::from_utf16_lossy(std::slice::from_raw_parts(p, largo));
             CoTaskMemFree(p as *mut std::ffi::c_void);
             if !texto.is_empty() {
-                return PathBuf::from(texto).join("Puente");
+                return PathBuf::from(texto).join("Yolink");
             }
         }
     }
     if let Ok(perfil) = std::env::var("USERPROFILE") {
-        return PathBuf::from(perfil).join("Downloads").join("Puente");
+        return PathBuf::from(perfil).join("Downloads").join("Yolink");
     }
-    PathBuf::from("Puente")
+    PathBuf::from("Yolink")
 }
 
 #[cfg(not(windows))]
 fn carpeta_destino() -> PathBuf {
     if let Ok(perfil) = std::env::var("USERPROFILE") {
-        return PathBuf::from(perfil).join("Downloads").join("Puente");
+        return PathBuf::from(perfil).join("Downloads").join("Yolink");
     }
-    PathBuf::from("Puente")
+    PathBuf::from("Yolink")
 }
 
 // Nombre libre dentro de la carpeta: "foto.png", "foto (1).png", ...
@@ -1090,7 +1090,7 @@ mod imp {
 
     pub fn preguntar(texto: &str) -> bool {
         let t: Vec<u16> = texto.encode_utf16().chain(std::iter::once(0)).collect();
-        let titulo: Vec<u16> = "puente".encode_utf16().chain(std::iter::once(0)).collect();
+        let titulo: Vec<u16> = "Yolink".encode_utf16().chain(std::iter::once(0)).collect();
         // MB_YESNO (4) | MB_ICONQUESTION (0x20) | MB_TOPMOST (0x40000) | MB_SETFOREGROUND (0x10000)
         let r = unsafe { MessageBoxW(0, t.as_ptr(), titulo.as_ptr(), 4 | 0x20 | 0x40000 | 0x10000) };
         // IDYES = 6

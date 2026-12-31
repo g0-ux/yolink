@@ -4,6 +4,8 @@ use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs, UdpS
 use std::thread;
 use std::time::{Duration, Instant};
 
+// El saludo viejo se mantiene igual a proposito: asi una 0.5.0 y una 0.6.0
+// se siguen encontrando aunque actualicen en momentos distintos.
 const MAGIA: &[u8] = b"PUENTE?";
 
 // Anfitrion: contesta a quien pregunte con su puerto TCP.

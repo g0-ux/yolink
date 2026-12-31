@@ -1,5 +1,5 @@
-// Ventana de puente (oscura, minimal). Se abre con clic izquierdo en el icono
-// de la bandeja o al abrir puente si segundo_plano = no.
+// Ventana de Yolink (oscura, minimal). Se abre con clic izquierdo en el icono
+// de la bandeja o al abrir Yolink si segundo_plano = no.
 // Corre en su propio hilo: el motor (anfitrion o cliente) sigue en el principal.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -31,7 +31,7 @@ static ARRANCADA: AtomicBool = AtomicBool::new(false);
 static MOSTRAR: AtomicBool = AtomicBool::new(false);
 static CONTEXTO: Mutex<Option<egui::Context>> = Mutex::new(None);
 
-// Se llama una vez al arrancar puente. Con bandeja (segundo_plano = si), la
+// Se llama una vez al arrancar Yolink. Con bandeja (segundo_plano = si), la
 // ventana se crea recien cuando el usuario hace clic en el icono.
 pub fn iniciar(segundo_plano: bool) {
     if !segundo_plano {
@@ -58,9 +58,16 @@ fn arrancar() {
         return;
     }
     std::thread::spawn(|| {
+        // Icono de la ventana: 64x64 en RGBA, el mismo dibujo de la bandeja.
+        let icono = egui::IconData {
+            rgba: include_bytes!("../recursos/icono.rgba").to_vec(),
+            width: 64,
+            height: 64,
+        };
         let mut opciones = eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
-                .with_title("Puente")
+                .with_title("Yolink")
+                .with_icon(icono)
                 .with_inner_size([440.0, 720.0])
                 .with_min_inner_size([400.0, 560.0])
                 .with_resizable(true),
@@ -77,7 +84,7 @@ fn arrancar() {
             }));
         }
         let resultado = eframe::run_native(
-            "Puente",
+            "Yolink",
             opciones,
             Box::new(|cc| Ok(Box::new(Aplicacion::nueva(cc)))),
         );
@@ -248,7 +255,7 @@ impl eframe::App for Aplicacion {
         }
         if ctx.input(|i| i.viewport().close_requested()) {
             if crate::estado::hay_tray() {
-                // Cerrar la ventana la esconde; puente sigue en la bandeja.
+                // Cerrar la ventana la esconde; Yolink sigue en la bandeja.
                 self.visible = false;
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
@@ -289,7 +296,7 @@ impl Aplicacion {
 
     fn cabecera(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            ui.label(RichText::new("puente").size(26.0).strong().color(TEXTO));
+            ui.label(RichText::new("Yolink").size(26.0).strong().color(TEXTO));
             ui.label(
                 RichText::new(format!("v{}", crate::actualizar::version_actual()))
                     .size(12.0)
@@ -384,12 +391,12 @@ impl Aplicacion {
         if fila_interruptor(ui, "Actualizacion automatica", "Buscar version nueva al abrir", &mut self.actualizar) {
             self.cambiar_algo();
         }
-        if fila_interruptor(ui, "Logs", "Guardar los mensajes en puente.log", &mut self.logs) {
+        if fila_interruptor(ui, "Logs", "Guardar los mensajes en yolink.log", &mut self.logs) {
             self.cambiar_algo();
         }
         ui.add_space(2.0);
         ui.label(
-            RichText::new("Segundo plano y Actualizacion se aplican al reiniciar puente.")
+            RichText::new("Segundo plano y Actualizacion se aplican al reiniciar Yolink.")
                 .size(10.5)
                 .color(APAGADO),
         );
@@ -708,19 +715,19 @@ fn estilo(ctx: &egui::Context) {
     ctx.set_style(style);
 }
 
-// Vuelve a abrir puente con la config nueva. Usa un .bat chiquito (igual que
+// Vuelve a abrir Yolink con la config nueva. Usa un .bat chiquito (igual que
 // la actualizacion) porque pasar comandos con comillas por cmd.exe rompe las
 // rutas con espacios.
 fn reiniciar_proceso() -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|e| format!("no se encontro puente.exe: {}", e))?;
+    let exe = std::env::current_exe().map_err(|e| format!("no se encontro yolink.exe: {}", e))?;
     let dir = exe
         .parent()
-        .ok_or_else(|| "no se encontro la carpeta de puente".to_string())?;
+        .ok_or_else(|| "no se encontro la carpeta de Yolink".to_string())?;
     let nombre = exe
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .ok_or_else(|| "no se encontro el nombre del .exe".to_string())?;
-    let bat = dir.join("puente.reiniciar.bat");
+    let bat = dir.join("yolink.reiniciar.bat");
     let guion = format!(
         "@echo off\r\ncd /d \"%~dp0\"\r\nping -n 2 127.0.0.1 >nul\r\nstart \"\" \"{}\"\r\n(goto) 2>nul & del \"%~f0\"\r\n",
         nombre.replace('"', "")
@@ -735,13 +742,13 @@ fn reiniciar_proceso() -> Result<(), String> {
         cmd.creation_flags(0x0800_0000);
         cmd.spawn()
             .map(|_| ())
-            .map_err(|e| format!("no se pudo reiniciar puente: {}", e))
+            .map_err(|e| format!("no se pudo reiniciar Yolink: {}", e))
     }
     #[cfg(not(windows))]
     {
         std::process::Command::new(&exe)
             .spawn()
             .map(|_| ())
-            .map_err(|e| format!("no se pudo reiniciar puente: {}", e))
+            .map_err(|e| format!("no se pudo reiniciar Yolink: {}", e))
     }
 }

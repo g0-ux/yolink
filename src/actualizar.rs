@@ -1,10 +1,10 @@
 // Actualizacion automatica: mira un version.txt en una direccion fija de
 // GitHub, y si hay una version nueva baja el .exe, lo verifica (sha256) y lo
-// deja listo para reemplazar al actual la proxima vez que se abra puente.
+// deja listo para reemplazar al actual la proxima vez que se abra Yolink.
 //
 // version.txt (en la raiz del repo):
-//   version=0.2.0
-//   url=https://github.com/<usuario>/<repo>/releases/download/v0.2.0/puente.exe
+//   version=0.6.0
+//   url=https://github.com/<usuario>/<repo>/releases/download/v0.6.0/yolink.exe
 //   sha256=<64 hex>
 
 use std::path::PathBuf;
@@ -132,15 +132,15 @@ fn bajar_a_archivo(url: &str, destino: &std::path::Path) -> Result<(), String> {
     Ok(())
 }
 
-// Si por algun motivo quedo un puente.new.exe sin instalar (se corto el
+// Si por algun motivo quedo un yolink.new.exe sin instalar (se corto el
 // reinicio), se pone en lugar del .exe actual y se usa en la proxima apertura.
 pub fn aplicar_pendiente() {
     let Some(dir) = dir_exe() else {
         return;
     };
-    let viejo = dir.join("puente.viejo.exe");
+    let viejo = dir.join("yolink.viejo.exe");
     let _ = std::fs::remove_file(&viejo);
-    let nuevo = dir.join("puente.new.exe");
+    let nuevo = dir.join("yolink.new.exe");
     if !nuevo.exists() {
         return;
     }
@@ -156,17 +156,17 @@ pub fn aplicar_pendiente() {
     }
     // `viejo` queda en uso hasta que este proceso termine; se borra en la
     // proxima apertura.
-    crate::decir!("version nueva instalada; se usa la proxima vez que abras puente");
+    crate::decir!("version nueva instalada; se usa la proxima vez que abras Yolink");
 }
 
 // Lanza un cmd oculto que espera a que este proceso termine, borra el exe
-// viejo y el log, pone el nuevo en su lugar y vuelve a abrir puente.
-// puente.txt no se toca nunca: los ajustes quedan como estaban.
+// viejo y el log, pone el nuevo en su lugar y vuelve a abrir Yolink.
+// yolink.txt no se toca nunca: los ajustes quedan como estaban.
 #[cfg(windows)]
 fn lanzar_cambiador(dir: &std::path::Path, nombre: &str) -> Result<(), String> {
-    let bat = dir.join("puente.actualizar.bat");
+    let bat = dir.join("yolink.actualizar.bat");
     let guion = format!(
-        "@echo off\r\ncd /d \"%~dp0\"\r\nset n=0\r\n:borrar\r\ndel /f /q \"{nombre}\" >nul 2>nul\r\nif not exist \"{nombre}\" goto listo\r\nset /a n+=1\r\nif %n% geq 40 goto listo\r\nping -n 2 127.0.0.1 >nul\r\ngoto borrar\r\n:listo\r\nmove /y \"puente.new.exe\" \"{nombre}\" >nul 2>nul\r\ndel /f /q \"puente.log\" >nul 2>nul\r\ndel /f /q \"puente.new.exe.tmp\" >nul 2>nul\r\ndel /f /q \"puente.viejo.exe\" >nul 2>nul\r\nstart \"\" \"{nombre}\"\r\n(goto) 2>nul & del \"%~f0\"\r\n"
+        "@echo off\r\ncd /d \"%~dp0\"\r\nset n=0\r\n:borrar\r\ndel /f /q \"{nombre}\" >nul 2>nul\r\nif not exist \"{nombre}\" goto listo\r\nset /a n+=1\r\nif %n% geq 40 goto listo\r\nping -n 2 127.0.0.1 >nul\r\ngoto borrar\r\n:listo\r\nmove /y \"yolink.new.exe\" \"{nombre}\" >nul 2>nul\r\ndel /f /q \"yolink.log\" >nul 2>nul\r\ndel /f /q \"yolink.new.exe.tmp\" >nul 2>nul\r\ndel /f /q \"yolink.viejo.exe\" >nul 2>nul\r\ndel /f /q \"puente.new.exe\" >nul 2>nul\r\ndel /f /q \"puente.new.exe.tmp\" >nul 2>nul\r\ndel /f /q \"puente.viejo.exe\" >nul 2>nul\r\nstart \"\" \"{nombre}\"\r\n(goto) 2>nul & del \"%~f0\"\r\n"
     );
     std::fs::write(&bat, guion).map_err(|e| format!("no se pudo escribir el guion: {}", e))?;
     let mut cmd = Command::new("cmd.exe");
@@ -187,7 +187,7 @@ fn lanzar_cambiador(_dir: &std::path::Path, _nombre: &str) -> Result<(), String>
 // borra lo viejo, pone el nuevo y lo vuelve a abrir.
 fn instalar_y_reiniciar() -> Result<(), String> {
     let Some(dir) = dir_exe() else {
-        return Err("no se encontro la carpeta de puente".to_string());
+        return Err("no se encontro la carpeta de Yolink".to_string());
     };
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let nombre = exe
@@ -223,13 +223,13 @@ pub fn revisar(url_version: &str, manual: bool) {
     crate::estado::marcar_revisando(true);
     crate::estado::poner_aviso_actualizacion("");
     if let Some(dir) = dir_exe() {
-        let _ = std::fs::remove_file(dir.join("puente.new.exe.tmp"));
+        let _ = std::fs::remove_file(dir.join("yolink.new.exe.tmp"));
     }
     if !crate::config::url_segura(url_version) {
         crate::decir!("la direccion de actualizacion no es valida");
         crate::estado::poner_aviso_actualizacion("La direccion de actualizacion no es valida.");
         if manual {
-            crate::bandeja::avisar("puente", "La direccion de actualizacion no es valida.");
+            crate::bandeja::avisar("Yolink", "La direccion de actualizacion no es valida.");
         }
         return;
     }
@@ -239,7 +239,7 @@ pub fn revisar(url_version: &str, manual: bool) {
             crate::decir!("no se pudo comprobar la actualizacion: {}", e);
             crate::estado::poner_aviso_actualizacion("No se pudo comprobar si hay version nueva.");
             if manual {
-                crate::bandeja::avisar("puente", "No se pudo comprobar si hay version nueva.");
+                crate::bandeja::avisar("Yolink", "No se pudo comprobar si hay version nueva.");
             }
             return;
         }
@@ -248,16 +248,16 @@ pub fn revisar(url_version: &str, manual: bool) {
         crate::decir!("el archivo de version no tiene el formato esperado");
         crate::estado::poner_aviso_actualizacion("El archivo de version no se entiende.");
         if manual {
-            crate::bandeja::avisar("puente", "El archivo de version no se entiende.");
+            crate::bandeja::avisar("Yolink", "El archivo de version no se entiende.");
         }
         return;
     };
     let actual = version_actual();
     if !es_mas_nueva(&info.version, actual) {
-        crate::decir!("puente esta al dia (version {})", actual);
+        crate::decir!("Yolink esta al dia (version {})", actual);
         crate::estado::poner_aviso_actualizacion(&format!("Ya tenes la ultima version ({}).", actual));
         if manual {
-            crate::bandeja::avisar("puente", &format!("Ya tenes la ultima version ({}).", actual));
+            crate::bandeja::avisar("Yolink", &format!("Ya tenes la ultima version ({}).", actual));
         }
         return;
     }
@@ -265,19 +265,19 @@ pub fn revisar(url_version: &str, manual: bool) {
     let Some(dir) = dir_exe() else {
         return;
     };
-    let tmp = dir.join("puente.new.exe.tmp");
-    let destino = dir.join("puente.new.exe");
+    let tmp = dir.join("yolink.new.exe.tmp");
+    let destino = dir.join("yolink.new.exe");
     crate::decir!("hay version nueva {} (tenes {}), bajando...", info.version, actual);
     crate::estado::poner_aviso_actualizacion(&format!("Bajando la version {}...", info.version));
     if manual {
-        crate::bandeja::avisar("puente", &format!("Bajando la version {}...", info.version));
+        crate::bandeja::avisar("Yolink", &format!("Bajando la version {}...", info.version));
     }
     if let Err(e) = bajar_a_archivo(&info.url, &tmp) {
         let _ = std::fs::remove_file(&tmp);
         crate::decir!("no se pudo bajar la version nueva: {}", e);
         crate::estado::poner_aviso_actualizacion("No se pudo bajar la version nueva.");
         if manual {
-            crate::bandeja::avisar("puente", "No se pudo bajar la version nueva.");
+            crate::bandeja::avisar("Yolink", "No se pudo bajar la version nueva.");
         }
         return;
     }
@@ -286,7 +286,7 @@ pub fn revisar(url_version: &str, manual: bool) {
         crate::decir!("no se pudo leer la version bajada");
         crate::estado::poner_aviso_actualizacion("No se pudo leer la version bajada.");
         if manual {
-            crate::bandeja::avisar("puente", "No se pudo leer la version bajada.");
+            crate::bandeja::avisar("Yolink", "No se pudo leer la version bajada.");
         }
         return;
     };
@@ -296,27 +296,27 @@ pub fn revisar(url_version: &str, manual: bool) {
         crate::decir!("la version bajada no coincide con la esperada; se descarta");
         crate::estado::poner_aviso_actualizacion("La actualizacion vino danada y se descarto.");
         if manual {
-            crate::bandeja::avisar("puente", "La actualizacion vino danada y se descarto.");
+            crate::bandeja::avisar("Yolink", "La actualizacion vino danada y se descarto.");
         }
         return;
     }
     // En Windows rename falla si el destino ya existe (por ejemplo un
-    // puente.new.exe de un intento anterior): se borra primero.
+    // yolink.new.exe de un intento anterior): se borra primero.
     let _ = std::fs::remove_file(&destino);
     if std::fs::rename(&tmp, &destino).is_err() {
         let _ = std::fs::remove_file(&tmp);
         crate::decir!("no se pudo guardar la version nueva en la carpeta");
         crate::estado::poner_aviso_actualizacion("No se pudo guardar la version nueva.");
         if manual {
-            crate::bandeja::avisar("puente", "No se pudo guardar la version nueva.");
+            crate::bandeja::avisar("Yolink", "No se pudo guardar la version nueva.");
         }
         return;
     }
     crate::decir!("version {} lista: instalando y reiniciando", info.version);
     crate::estado::poner_aviso_actualizacion(&format!("Instalando la version {}...", info.version));
     crate::bandeja::avisar(
-        "puente",
-        &format!("Actualizando a la version {}. Puente se reinicia solo.", info.version),
+        "Yolink",
+        &format!("Actualizando a la version {}. Yolink se reinicia solo.", info.version),
     );
     match instalar_y_reiniciar() {
         Ok(()) => {
@@ -328,8 +328,8 @@ pub fn revisar(url_version: &str, manual: bool) {
         Err(e) => {
             crate::decir!("no se pudo reiniciar solo: {}; la nueva se instala al volver a abrir", e);
             crate::bandeja::avisar(
-                "puente",
-                &format!("Version {} lista. Se instala al volver a abrir puente.", info.version),
+                "Yolink",
+                &format!("Version {} lista. Se instala al volver a abrir Yolink.", info.version),
             );
         }
     }

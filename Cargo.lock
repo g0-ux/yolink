@@ -1772,16 +1772,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "puente"
-version = "0.5.0"
-dependencies = [
- "eframe",
- "enigo",
- "rdev",
- "winit",
-]
-
-[[package]]
 name = "pxfm"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2918,6 +2908,16 @@ dependencies = [
  "quote",
  "syn 3.0.12",
  "synstructure",
+]
+
+[[package]]
+name = "yolink"
+version = "0.6.0"
+dependencies = [
+ "eframe",
+ "enigo",
+ "rdev",
+ "winit",
 ]
 
 [[package]]

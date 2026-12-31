@@ -770,10 +770,10 @@ fn sesion(
 pub fn correr(cfg: Config) -> Result<(), String> {
     let listener = red::escuchar(cfg.puerto)?;
     red::responder_descubrimiento(cfg.puerto_descubrimiento, cfg.puerto);
-    crate::decir!("puente anfitrion: borde {}, puerto {}", cfg.borde.texto(), cfg.puerto);
+    crate::decir!("Yolink anfitrion: borde {}, puerto {}", cfg.borde.texto(), cfg.puerto);
     if let Some(ip) = red::ip_local() {
         crate::decir!(
-            "tu IP local es {} (si el cliente no te encuentra, ponela en ip = de su puente.txt)",
+            "tu IP local es {} (si el cliente no te encuentra, ponela en ip = de su yolink.txt)",
             ip
         );
     }

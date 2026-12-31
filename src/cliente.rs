@@ -57,7 +57,7 @@ pub fn correr(cfg: Config) -> Result<(), String> {
         .main_display()
         .map_err(|e| format!("no se encontro la pantalla: {:?}", e))?;
     if let Some(ip) = red::ip_local() {
-        crate::decir!("puente cliente: tu IP local es {}", ip);
+        crate::decir!("Yolink cliente: tu IP local es {}", ip);
     }
 
     let escritor: Escritor = Arc::new(Mutex::new(None));
@@ -432,7 +432,7 @@ pub fn correr(cfg: Config) -> Result<(), String> {
             v
         } else {
             let Some((ip, puerto)) = red::buscar_anfitrion(cfg.puerto_descubrimiento) else {
-                crate::decir!("no encontre al anfitrion. revisa que este abierto y en la misma red, o pon su IP en puente.txt");
+                crate::decir!("no encontre al anfitrion. revisa que este abierto y en la misma red, o pon su IP en yolink.txt");
                 thread::sleep(Duration::from_secs(2));
                 continue;
             };

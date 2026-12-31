@@ -2,15 +2,16 @@
 /target/
 *.pdb
 
-# Archivos que se generan al correr puente
-puente.log
-puente.new.exe
-puente.new.exe.tmp
-puente.viejo.exe
-puente.actualizar.bat
-puente.reiniciar.bat
-Puente/
-Descargas/Puente/
+# Archivos que se generan al correr Yolink
+yolink.log
+yolink.new.exe
+yolink.new.exe.tmp
+yolink.viejo.exe
+yolink.actualizar.bat
+yolink.reiniciar.bat
+yolink.renombrar.bat
+Yolink/
+Descargas/Yolink/
 
 # Sistema
 .DS_Store

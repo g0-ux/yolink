@@ -1,5 +1,5 @@
-// Mensajes de puente: salen por pantalla si hay ventana, y ademas se guardan
-// en puente.log (al lado del .exe) para poder ver que paso cuando corre oculto.
+// Mensajes de Yolink: salen por pantalla si hay ventana, y ademas se guardan
+// en yolink.log (al lado del .exe) para poder ver que paso cuando corre oculto.
 
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -48,13 +48,13 @@ pub fn escribir(texto: String) {
 pub fn ruta() -> PathBuf {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            return dir.join("puente.log");
+            return dir.join("yolink.log");
         }
     }
-    PathBuf::from("puente.log")
+    PathBuf::from("yolink.log")
 }
 
-// Prende o apaga el log segun "logs" de puente.txt.
+// Prende o apaga el log segun "logs" de yolink.txt.
 pub fn configurar(logs: bool) {
     ACTIVO.store(logs, Ordering::Relaxed);
     if logs {
